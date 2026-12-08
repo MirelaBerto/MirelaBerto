@@ -5,7 +5,9 @@
     python scripts/build.py metrics    # só atividade (stats, linguagens e calendário)
 
 A parte de atividade consulta a API GraphQL do GitHub usando o token da
-variável GITHUB_TOKEN (na Action ele já existe automaticamente). Se a consulta
+variável GITHUB_TOKEN (na Action ele já existe automaticamente). Com o secret
+METRICS_TOKEN (token pessoal com acesso de leitura) os repositórios privados
+também entram nos números e nas linguagens. Se a consulta
 falhar, os SVGs de atividade que já existem são mantidos.
 Para testar o visual sem internet: METRICS_FIXTURE=arquivo.json.
 
@@ -398,9 +400,9 @@ def build_static():
 # ───────────────────────── atividade (GitHub) ─────────────────────────
 
 QUERY = """
-query($login: String!) {
+query($login: String!, $privacy: RepositoryPrivacy, $aff: [RepositoryAffiliation]) {
   user(login: $login) {
-    repositories(ownerAffiliations: OWNER, isFork: false, first: 100, privacy: PUBLIC) {
+    repositories(ownerAffiliations: $aff, isFork: false, first: 100, privacy: $privacy) {
       totalCount
       nodes {
         stargazerCount
@@ -423,16 +425,28 @@ query($login: String!) {
 """
 
 
+def incluir_privados():
+    """Com um token pessoal (METRICS_TOKEN) os repositórios privados entram na conta."""
+    return bool(os.environ.get("METRICS_TOKEN"))
+
+
+def variaveis():
+    if incluir_privados():
+        return {"login": USER, "privacy": None,
+                "aff": ["OWNER", "COLLABORATOR", "ORGANIZATION_MEMBER"]}
+    return {"login": USER, "privacy": "PUBLIC", "aff": ["OWNER"]}
+
+
 def fetch_metrics():
     fixture = os.environ.get("METRICS_FIXTURE")
     if fixture:
         return json.loads(Path(fixture).read_text(encoding="utf-8"))
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    token = os.environ.get("METRICS_TOKEN") or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not token:
         raise RuntimeError("Defina GITHUB_TOKEN para consultar o GitHub.")
     req = urllib.request.Request(
         "https://api.github.com/graphql",
-        data=json.dumps({"query": QUERY, "variables": {"login": USER}}).encode(),
+        data=json.dumps({"query": QUERY, "variables": variaveis()}).encode(),
         headers={"Authorization": f"bearer {token}", "Content-Type": "application/json",
                  "User-Agent": "profile-readme-builder"},
     )
@@ -451,7 +465,7 @@ def stats_svg(u):
     itens = [
         ("Contribuições no último ano", cc["contributionCalendar"]["totalContributions"]),
         ("Commits no último ano", cc["totalCommitContributions"] + cc["restrictedContributionsCount"]),
-        ("Repositórios públicos", repos["totalCount"]),
+        ("Repositórios (públicos e privados)" if incluir_privados() else "Repositórios públicos", repos["totalCount"]),
         ("Pull requests", cc["totalPullRequestContributions"]),
         ("Estrelas recebidas", estrelas),
     ]
