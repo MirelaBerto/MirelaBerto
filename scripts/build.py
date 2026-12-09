@@ -553,6 +553,141 @@ def calendar_svg(u):
     write("calendar.svg", svg(W, h, head + body + leg, css, f"Calendário de contribuições: {total} no último ano"))
 
 
+
+def dias_do_calendario(u):
+    dias = []
+    for s in u["contributionsCollection"]["contributionCalendar"]["weeks"][-53:]:
+        for d in s["contributionDays"]:
+            dias.append((datetime.strptime(d["date"], "%Y-%m-%d").date(), d["contributionCount"]))
+    return dias
+
+
+def sequencias(dias):
+    maior = atual = corrente = 0
+    for _, c in dias:
+        corrente = corrente + 1 if c > 0 else 0
+        maior = max(maior, corrente)
+    ultimos = list(dias)
+    if ultimos and ultimos[-1][1] == 0:   # hoje ainda sem contribuição não quebra a sequência
+        ultimos = ultimos[:-1]
+    for _, c in reversed(ultimos):
+        if c == 0:
+            break
+        atual += 1
+    return maior, atual
+
+
+def contrib_json(u):
+    dias = dias_do_calendario(u)
+    maior, atual = sequencias(dias)
+    dados = {"user": USER, "updated": date.today().isoformat(),
+             "total": u["contributionsCollection"]["contributionCalendar"]["totalContributions"],
+             "longestStreak": maior, "currentStreak": atual,
+             "days": [[d.isoformat(), c] for d, c in dias]}
+    OUT.mkdir(exist_ok=True)
+    (OUT / "contrib.json").write_text(json.dumps(dados, separators=(",", ":")), encoding="utf-8")
+    print("  profile/contrib.json")
+
+
+def calendar3d_svg(u):
+    """Calendário de contribuições em 3D isométrico, com as barras subindo em animação."""
+    dias = dias_do_calendario(u)
+    total = u["contributionsCollection"]["contributionCalendar"]["totalContributions"]
+    maior, atual = sequencias(dias)
+    melhor = max(dias, key=lambda t: t[1]) if dias else (date.today(), 0)
+    ativos = sum(1 for _, c in dias if c > 0)
+    maxv = max([c for _, c in dias] + [1])
+
+    h = 450
+    ux, uy = 14.2, 1.3      # vetor de uma semana na tela
+    vx, vy = 7.4, -5.2      # vetor de um dia (seg, ter...) na tela
+    ox, oy = 52, 312        # origem (domingo da 1ª semana)
+    alt_max = 100
+    gap = 0.16
+
+    def P(w, d, z=0.0):
+        return (ox + w * ux + d * vx, oy + w * uy + d * vy - z)
+
+    cores = [("#1a2040", "#12172e", "#151b36"),
+             ("#4c3a8a", "#2e2357", "#3b2d6e"),
+             ("#6d4fd6", "#43308a", "#5640ad"),
+             ("#9b7bff", "#5b3fb0", "#7a5ce0"),
+             ("#5fd0ff", "#1683b8", "#2aa3db")]
+    rosa = ("#f472b6", "#9d1b5e", "#c42a78")
+
+    def nivel(v):
+        return 0 if v == 0 else min(4, 1 + int(3 * v / maxv))
+
+    primeiro = dias[0][0] if dias else date.today()
+    celulas = []
+    for d, c in dias:
+        idx = (d - primeiro).days + ((primeiro.weekday() + 1) % 7)
+        celulas.append((idx // 7, idx % 7, d, c))
+    # pintor: do fundo (dias de cima) para a frente, da esquerda para a direita
+    celulas.sort(key=lambda t: (-t[1], t[0]))
+
+    def poly(pts, fill):
+        return '<polygon points="%s" fill="%s"/>' % (" ".join(f"{x:.1f},{y:.1f}" for x, y in pts), fill)
+
+    barras = ""
+    for w, dd, dia, c in celulas:
+        a, b = w + gap, w + 1 - gap
+        e, f = dd + gap, dd + 1 - gap
+        z = 2.0 if c == 0 else 4 + (alt_max - 4) * (c / maxv) ** 0.8
+        topo, frente, lado = rosa if (dia == melhor[0] and c > 0) else cores[nivel(c)]
+        faces = (poly([P(a, e, z), P(b, e, z), P(b, f, z), P(a, f, z)], topo)
+                 + poly([P(a, e, 0), P(b, e, 0), P(b, e, z), P(a, e, z)], frente)
+                 + poly([P(b, e, 0), P(b, f, 0), P(b, f, z), P(b, e, z)], lado))
+        if c > 0:
+            barras += f'<g class="b" style="animation-delay:{w * 28}ms">{faces}</g>'
+        else:
+            barras += faces
+
+    nomes = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+    meses, mes_ant = "", None
+    for w, dd, dia, c in sorted(celulas):
+        if dd == 0 and dia.month != mes_ant and w < 52:
+            x, y = P(w, 0)
+            meses += f'<text x="{x:.1f}" y="{y + 20:.1f}" class="m" font-size="10.5" fill="{TEXT3}">{nomes[dia.month - 1]}</text>'
+            mes_ant = dia.month
+
+    cards = [(str(total), "contribuições"), (f"{maior} dia" + ("s" if maior != 1 else ""), "maior sequência"),
+             (f"{atual} dia" + ("s" if atual != 1 else ""), "sequência atual"), (str(melhor[1]), "recorde em 1 dia"),
+             (str(ativos), "dias ativos")]
+    cw, cg = 150, 12
+    info = ""
+    for i, (n, l) in enumerate(cards):
+        x = 24 + i * (cw + cg)
+        info += (f'<rect x="{x}" y="22" width="{cw}" height="58" rx="12" fill="rgba(13,18,36,.85)" stroke="{BORDER}"/>'
+                 f'<text x="{x + 16}" y="50" class="s" font-size="19" font-weight="800" fill="url(#g)">{n}</text>'
+                 f'<text x="{x + 16}" y="68" class="s" font-size="11" fill="{TEXT3}">{l}</text>')
+
+    css = font_css((400, 800)) + """
+    .b{transform-box:fill-box;transform-origin:50% 100%;animation:sobe 1.1s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes sobe{from{transform:scaleY(.02)}to{transform:scaleY(1)}}
+    """
+    mx, my = P(53, 7)
+    body = f"""
+    <clipPath id="c"><rect width="{W}" height="{h}" rx="16"/></clipPath>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="50"/></filter>
+    <g clip-path="url(#c)">
+      <rect width="{W}" height="{h}" fill="{BG2}"/>
+      <circle cx="720" cy="330" r="140" fill="{PURPLE}" opacity=".22" filter="url(#blur)"/>
+      <circle cx="200" cy="120" r="110" fill="{BLUE}" opacity=".12" filter="url(#blur)"/>
+    </g>
+    <rect x=".5" y=".5" width="{W - 1}" height="{h - 1}" rx="16" fill="none" stroke="{BORDER}"/>
+    {info}
+    {poly([P(-.4, -.4), P(53.4, -.4), P(53.4, 7.4), P(-.4, 7.4)], "rgba(139,92,246,.06)")}
+    {barras}
+    {meses}
+    <text x="24" y="{h - 18}" class="s" font-size="11" fill="{TEXT3}">Atualizado em {date.today().strftime("%d/%m/%Y")} · em rosa, o dia recorde</text>
+    <rect x="{W - 196}" y="{h - 40}" width="172" height="26" rx="13" fill="rgba(139,92,246,.14)" stroke="rgba(139,92,246,.45)"/>
+    <text x="{W - 110}" y="{h - 22.5}" text-anchor="middle" class="s" font-size="11.5" font-weight="800" fill="{PURPLE_L}">Explorar em 3D interativo →</text>
+    """
+    write("calendar3d.svg", svg(W, h, body, css,
+                                f"Calendário 3D: {total} contribuições, maior sequência de {maior} dias"))
+
+
 def build_metrics():
     print("Atividade:")
     try:
@@ -563,6 +698,8 @@ def build_metrics():
     stats_svg(u)
     langs_svg(u)
     calendar_svg(u)
+    calendar3d_svg(u)
+    contrib_json(u)
     versionar_readme()
 
 
@@ -574,7 +711,7 @@ def versionar_readme():
         return
     v = datetime.now().strftime("%Y%m%d%H%M")
     texto = readme.read_text(encoding="utf-8")
-    novo = re.sub(r'(profile/(?:stats|langs|calendar)\.svg)(\?v=\d+)?', rf'\1?v={v}', texto)
+    novo = re.sub(r'(profile/(?:stats|langs|calendar3d|calendar)\.svg)(\?v=\d+)?', rf'\1?v={v}', texto)
     readme.write_text(novo, encoding="utf-8")
 
 
