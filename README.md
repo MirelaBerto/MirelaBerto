@@ -52,11 +52,11 @@
 <img src="profile/title-atividade.svg" width="100%" alt="05 Atividade"/>
 
 <p align="center">
-  <img src="profile/stats.svg" width="49%" alt="Números do GitHub"/>
-  <img src="profile/langs.svg" width="49%" alt="Linguagens mais usadas"/>
+  <img src="profile/stats.svg?v=202612091348" width="49%" alt="Números do GitHub"/>
+  <img src="profile/langs.svg?v=202612091348" width="49%" alt="Linguagens mais usadas"/>
 </p>
 
-<img src="profile/calendar.svg" width="100%" alt="Calendário de contribuições"/>
+<img src="profile/calendar.svg?v=202612091348" width="100%" alt="Calendário de contribuições"/>
 
 <br/>
 
