@@ -380,6 +380,76 @@ def footer():
     write("footer.svg", svg(W, h, body, css, "Vamos conversar? Aberta a oportunidades em dados, BI e desenvolvimento."))
 
 
+
+# ───────────────────────── terminal com SQL ─────────────────────────
+
+def terminal():
+    """Card estilo terminal que "digita" os comandos sozinho (animação SMIL, roda dentro de <img>)."""
+    K, S, N, C, P = PURPLE_L, "#7dd3fc", "#f9a8d4", TEXT3, "#4ade80"
+    # cada linha: (tipo, [(texto, cor), ...]) — "cmd" é digitado, "out" aparece de uma vez
+    linhas = [
+        ("cmd", [("mirela@dados", P), (":~$ ", TEXT2), ("whoami", TEXT)]),
+        ("out", [("Mirela Berto · Ciência da Computação · Dados & BI", TEXT2)]),
+        ("cmd", [("mirela@dados", P), (":~$ ", TEXT2), ("psql portfolio", TEXT)]),
+        ("cmd", [("portfolio=# ", BLUE), ("SELECT ", K), ("area, ferramentas ", TEXT), ("FROM ", K), ("skills;", TEXT)]),
+        ("out", [("  area  | ferramentas", TEXT)]),
+        ("out", [(" -------+----------------------------------", C)]),
+        ("out", [("  dados | ", TEXT2), ("SQL, Databricks, Python, ETL", S)]),
+        ("out", [("  bi    | ", TEXT2), ("Power BI, DAX, Qlik Sense, Excel", S)]),
+        ("out", [("  web   | ", TEXT2), ("React, TypeScript, PHP, Java", S)]),
+        ("out", [("(3 linhas)", C)]),
+        ("cmd", [("portfolio=# ", BLUE), ("SELECT ", K), ("empresa, periodo ", TEXT), ("FROM ", K),
+                 ("experiencia ", TEXT), ("ORDER BY ", K), ("inicio ", TEXT), ("DESC", K), (";", TEXT)]),
+        ("out", [("  empresa | periodo", TEXT)]),
+        ("out", [(" ---------+----------------------", C)]),
+        ("out", [("  SENAI   | ", TEXT2), ("'jun/2026 — atual'", N)]),
+        ("out", [("  CNJ     | ", TEXT2), ("'set/2024 — mai/2026'", N)]),
+        ("out", [("(2 linhas)", C)]),
+        ("cmd", [("portfolio=# ", BLUE), ("SELECT ", K), ("status ", TEXT), ("FROM ", K), ("mirela;", TEXT)]),
+        ("out", [("  ", TEXT), ("'aberta a oportunidades em dados e BI ✨'", N)]),
+    ]
+    fs, lh, cw = 13, 20.5, 13 * 0.6          # JetBrains Mono: cada caractere tem 0,6 em
+    x0, y0 = 26, 74
+    h = int(y0 + len(linhas) * lh + 34)
+    css = font_css((400, 800)) + ".m{white-space:pre}"
+    t, corpo, clips = 0.4, "", ""
+    for i, (tipo, partes) in enumerate(linhas):
+        y = y0 + i * lh
+        texto = "".join(f'<tspan fill="{cor}">{escape(s)}</tspan>' for s, cor in partes)
+        n = sum(len(s) for s, _ in partes)
+        if tipo == "cmd":
+            prompt = len(partes[0][0]) + (len(partes[1][0]) if partes[0][1] == P else 0)
+            dur = max(0.3, (n - prompt) * 0.045)
+            vals = ";".join(f"{(prompt + k) * cw + 4:.1f}" for k in range(n - prompt + 1))
+            clips += (f'<clipPath id="l{i}"><rect x="{x0 - 2}" y="{y - fs - 2}" height="{lh}" width="0">'
+                      f'<set attributeName="width" to="{prompt * cw + 4:.1f}" begin="{t:.2f}s" fill="freeze"/>'
+                      f'<animate attributeName="width" values="{vals}" calcMode="discrete" begin="{t + .35:.2f}s" '
+                      f'dur="{dur:.2f}s" fill="freeze"/></rect></clipPath>')
+            corpo += f'<text x="{x0}" y="{y}" class="m" font-size="{fs}" clip-path="url(#l{i})">{texto}</text>'
+            t += .35 + dur + .25
+        else:
+            corpo += (f'<text x="{x0}" y="{y}" class="m" font-size="{fs}" opacity="0">{texto}'
+                      f'<set attributeName="opacity" to="1" begin="{t:.2f}s" fill="freeze"/></text>')
+            t += .09
+    cy = y0 + len(linhas) * lh
+    corpo += (f'<text x="{x0}" y="{cy}" class="m" font-size="{fs}" opacity="0"><tspan fill="{BLUE}">portfolio=# </tspan>'
+              f'<set attributeName="opacity" to="1" begin="{t:.2f}s" fill="freeze"/></text>'
+              f'<rect x="{x0 + 12 * cw:.1f}" y="{cy - fs + 1}" width="{cw:.1f}" height="{fs + 3}" fill="{PURPLE_L}" opacity="0">'
+              f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.5;1" dur="1s" begin="{t:.2f}s" repeatCount="indefinite"/></rect>')
+    body = f"""
+    <defs>{clips}</defs>
+    <rect x=".5" y=".5" width="{W - 1}" height="{h - 1}" rx="14" fill="#060b18" stroke="{BORDER}"/>
+    <path d="M14 .5 H{W - 14} a13.5 13.5 0 0 1 13.5 13.5 V40 H.5 V14 A13.5 13.5 0 0 1 14 .5z" fill="{BG3}"/>
+    <rect x=".5" y="40" width="{W - 1}" height="1" fill="{BORDER}"/>
+    <circle cx="24" cy="20.5" r="6" fill="#f87171"/><circle cx="44" cy="20.5" r="6" fill="#fbbf24"/><circle cx="64" cy="20.5" r="6" fill="#4ade80"/>
+    <text x="{W / 2}" y="25" text-anchor="middle" class="m" font-size="12" fill="{TEXT3}">mirela@dados — psql portfolio</text>
+    {corpo}
+    """
+    write("terminal.svg", svg(W, h, body, css,
+                              "Terminal: SELECT area, ferramentas FROM skills — dados: SQL, Databricks, Python, ETL; "
+                              "BI: Power BI, DAX, Qlik Sense, Excel; web: React, TypeScript, PHP, Java. "
+                              "Experiência: SENAI desde jun/2026, CNJ de set/2024 a mai/2026."))
+
 def build_static():
     print("Cards estáticos:")
     header()
@@ -390,6 +460,7 @@ def build_static():
     title("05", "Atividade", "atividade", "Atividade no", "GitHub")
     title("06", "Contato", "contato", "Bora", "trocar uma ideia")
     about()
+    terminal()
     experience()
     for p in PROJETOS:
         project_card(*p)
@@ -688,6 +759,182 @@ def calendar3d_svg(u):
                                 f"Calendário 3D: {total} contribuições, maior sequência de {maior} dias"))
 
 
+
+# ───────────────────────── mini dashboard de BI ─────────────────────────
+
+def dashboard_svg(u):
+    """Painel no estilo dos meus dashboards de BI, com a atividade do GitHub."""
+    dias = dias_do_calendario(u)
+    cc = u["contributionsCollection"]
+    total = cc["contributionCalendar"]["totalContributions"]
+    commits = cc["totalCommitContributions"] + cc["restrictedContributionsCount"]
+    prs = cc["totalPullRequestContributions"]
+    outros = max(0, total - commits - prs)
+    repos = u["repositories"]["totalCount"]
+    ativos = sum(1 for _, c in dias if c > 0)
+
+    # por mês (últimos 12)
+    por_mes = {}
+    for d, c in dias:
+        por_mes[(d.year, d.month)] = por_mes.get((d.year, d.month), 0) + c
+    meses = sorted(por_mes)[-12:]
+    serie = [por_mes[m] for m in meses]
+    nomes = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+
+    # por dia da semana (seg..dom)
+    semana = [0] * 7
+    for d, c in dias:
+        semana[d.weekday()] += c
+
+    # linguagens
+    tot_l = {}
+    for n in u["repositories"]["nodes"]:
+        for e in n["languages"]["edges"]:
+            tot_l[e["node"]["name"]] = tot_l.get(e["node"]["name"], 0) + e["size"]
+    langs = sorted(tot_l.items(), key=lambda kv: -kv[1])[:5]
+    soma_l = sum(v for _, v in langs) or 1
+
+    h = 600
+    css = font_css((400, 600, 800)) + """
+    .ln{stroke-dasharray:1400;stroke-dashoffset:1400;animation:traca 2.2s ease-out .3s forwards}
+    @keyframes traca{to{stroke-dashoffset:0}}
+    .ar{opacity:0;animation:aparece 1s ease-out 1.6s forwards}
+    .pt{opacity:0;animation:aparece .4s ease-out forwards}
+    @keyframes aparece{to{opacity:1}}
+    .vb{transform-box:fill-box;transform-origin:50% 100%;animation:sobe 1s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes sobe{from{transform:scaleY(0)}}
+    .hb{transform-box:fill-box;transform-origin:0 50%;animation:estica 1.1s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes estica{from{transform:scaleX(0)}}
+    .dn{animation:gira 1.6s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes gira{from{stroke-dashoffset:100}}
+    .kp{opacity:0;animation:aparece .6s ease-out forwards}
+    """
+
+    def painel(x, y, w, hh, titulo):
+        return (f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" rx="12" fill="{BG3}" stroke="{BORDER}"/>'
+                f'<text x="{x + 16}" y="{y + 26}" class="s" font-size="12.5" font-weight="800" fill="{TEXT}">{escape(titulo)}</text>')
+
+    body = (f'<rect x=".5" y=".5" width="{W - 1}" height="{h - 1}" rx="16" fill="{BG2}" stroke="{BORDER}"/>'
+            # barra de título, como num relatório de BI
+            f'<rect x="20" y="20" width="30" height="30" rx="8" fill="url(#g)"/>'
+            f'<rect x="27" y="36" width="4" height="8" rx="1" fill="#fff"/><rect x="33" y="31" width="4" height="13" rx="1" fill="#fff"/>'
+            f'<rect x="39" y="27" width="4" height="17" rx="1" fill="#fff"/>'
+            f'<text x="62" y="33" class="s" font-size="16" font-weight="800" fill="{TEXT}">Painel de Atividade</text>'
+            f'<text x="62" y="48" class="s" font-size="11" fill="{TEXT3}">GitHub · repositórios públicos e privados</text>')
+    for i, (lb, cor) in enumerate([("Últimos 12 meses", PURPLE), (f"Atualizado {date.today().strftime('%d/%m/%Y')}", BLUE)]):
+        cw_ = text_width(lb, 11) + 26
+        x = W - 20 - cw_ - (0 if i else text_width("Atualizado 00/00/0000", 11) + 36)
+        body += (f'<rect x="{x:.0f}" y="24" width="{cw_:.0f}" height="24" rx="12" fill="rgba(15,23,42,.9)" stroke="{cor}" stroke-opacity=".5"/>'
+                 f'<text x="{x + cw_ / 2:.0f}" y="40" text-anchor="middle" class="s" font-size="11" fill="{TEXT2}">{escape(lb)}</text>')
+
+    # KPIs
+    kpis = [("Contribuições", total, PURPLE), ("Commits", commits, BLUE), ("Repositórios", repos, PINK), ("Dias ativos", ativos, "#22c55e")]
+    kw = (W - 40 - 3 * 12) / 4
+    for i, (lb, v, cor) in enumerate(kpis):
+        x = 20 + i * (kw + 12)
+        body += (f'<g class="kp" style="animation-delay:{i * 120}ms">'
+                 f'<rect x="{x:.1f}" y="66" width="{kw:.1f}" height="82" rx="12" fill="{BG3}" stroke="{BORDER}"/>'
+                 f'<rect x="{x:.1f}" y="66" width="{kw:.1f}" height="3" rx="1.5" fill="{cor}"/>'
+                 f'<text x="{x + 16:.1f}" y="92" class="s" font-size="11.5" fill="{TEXT3}">{lb}</text>'
+                 f'<text x="{x + 16:.1f}" y="130" class="s" font-size="30" font-weight="800" letter-spacing="-1" fill="{TEXT}">{v}</text></g>')
+
+    # linha mensal
+    px, py, pw, ph = 20, 162, 560, 236
+    body += painel(px, py, pw, ph, "Contribuições por mês")
+    gx0, gx1, gy0, gy1 = px + 40, px + pw - 20, py + 50, py + ph - 34
+    mx = max(serie + [1])
+    for k in range(4):
+        yy = gy1 - (gy1 - gy0) * k / 3
+        body += (f'<line x1="{gx0}" x2="{gx1}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{BORDER}" stroke-dasharray="3 4"/>'
+                 f'<text x="{gx0 - 8}" y="{yy + 4:.1f}" text-anchor="end" class="s" font-size="10" fill="{TEXT3}">{round(mx * k / 3)}</text>')
+    pts = []
+    for i, v in enumerate(serie):
+        xx = gx0 + (gx1 - gx0) * (i / max(1, len(serie) - 1))
+        yy = gy1 - (gy1 - gy0) * v / mx
+        pts.append((xx, yy))
+        body += f'<text x="{xx:.1f}" y="{gy1 + 20}" text-anchor="middle" class="s" font-size="10" fill="{TEXT3}">{nomes[meses[i][1] - 1]}</text>'
+    if pts:
+        linha = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        body += (f'<linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{PURPLE}" stop-opacity=".45"/>'
+                 f'<stop offset="1" stop-color="{PURPLE}" stop-opacity="0"/></linearGradient>'
+                 f'<polygon class="ar" points="{gx0},{gy1} {linha} {pts[-1][0]:.1f},{gy1}" fill="url(#area)"/>'
+                 f'<polyline class="ln" points="{linha}" fill="none" stroke="url(#gh)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>')
+        imax = max(range(len(serie)), key=lambda i: serie[i])
+        for i, (x, y) in enumerate(pts):
+            dl = 300 + 2000 * i / max(1, len(pts) - 1)
+            r = 5 if i == imax else 3.2
+            body += f'<circle class="pt" style="animation-delay:{dl:.0f}ms" cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{BG3}" stroke="{PINK if i == imax else BLUE}" stroke-width="2"/>'
+        x, y = pts[imax]
+        lb = f"pico: {serie[imax]}"
+        tw = text_width(lb, 10.5, True) + 16
+        tx = min(max(x - tw / 2, gx0), gx1 - tw)
+        body += (f'<g class="pt" style="animation-delay:2.4s"><rect x="{tx:.1f}" y="{y - 32:.1f}" width="{tw:.1f}" height="20" rx="6" fill="{PINK}"/>'
+                 f'<text x="{tx + tw / 2:.1f}" y="{y - 18:.1f}" text-anchor="middle" class="s" font-size="10.5" font-weight="800" fill="#fff">{lb}</text></g>')
+
+    # rosca por tipo
+    dx, dw = px + pw + 12, W - 20 - (px + pw + 12)
+    body += painel(dx, py, dw, ph, "Tipo de contribuição")
+    cxr, cyr, r = dx + 80, py + 132, 52
+    circ = 2 * 3.14159 * r
+    partes = [("Commits", commits, BLUE), ("Pull requests", prs, PINK), ("Outras", outros, PURPLE)]
+    soma = sum(v for _, v, _ in partes) or 1
+    import math
+    ang = -math.pi / 2
+    body += f'<circle cx="{cxr}" cy="{cyr}" r="{r}" fill="none" stroke="{BG2}" stroke-width="18"/>'
+    for i, (lb, v, cor) in enumerate(partes):
+        frac = v / soma
+        if frac > 0:
+            a2 = ang + 2 * math.pi * min(frac, .9999)
+            x1, y1 = cxr + r * math.cos(ang), cyr + r * math.sin(ang)
+            x2, y2 = cxr + r * math.cos(a2), cyr + r * math.sin(a2)
+            body += (f'<path class="dn" style="animation-delay:{300 + i * 250}ms" pathLength="100" stroke-dasharray="100 100" '
+                     f'd="M{x1:.2f} {y1:.2f} A{r} {r} 0 {1 if frac > .5 else 0} 1 {x2:.2f} {y2:.2f}" fill="none" stroke="{cor}" stroke-width="18"/>')
+            ang += 2 * math.pi * frac
+        ly = py + 92 + i * 30
+        body += (f'<circle cx="{dx + 160}" cy="{ly - 4}" r="5" fill="{cor}"/>'
+                 f'<text x="{dx + 172}" y="{ly}" class="s" font-size="12" fill="{TEXT2}">{lb}</text>'
+                 f'<text x="{dx + 172}" y="{ly + 14}" class="s" font-size="11" font-weight="600" fill="{TEXT}">{v} · {v / soma * 100:.0f}%</text>')
+    body += (f'<text x="{cxr}" y="{cyr + 2}" text-anchor="middle" class="s" font-size="22" font-weight="800" fill="{TEXT}">{total}</text>'
+             f'<text x="{cxr}" y="{cyr + 18}" text-anchor="middle" class="s" font-size="10" fill="{TEXT3}">total</text>')
+
+    # barras por dia da semana
+    by, bh = py + ph + 12, h - (py + ph + 12) - 20
+    bw_ = 420
+    body += painel(20, by, bw_, bh, "Dia da semana")
+    ms = max(semana + [1])
+    nomes_s = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
+    larg = (bw_ - 40) / 7
+    base = by + bh - 28
+    alt = bh - 74
+    imax_s = max(range(7), key=lambda i: semana[i])
+    for i, v in enumerate(semana):
+        x = 20 + 20 + i * larg + larg * .18
+        hh = max(2, alt * v / ms)
+        body += (f'<rect class="vb" style="animation-delay:{200 + i * 90}ms" x="{x:.1f}" y="{base - hh:.1f}" width="{larg * .64:.1f}" height="{hh:.1f}" rx="5" '
+                 f'fill="{"url(#g)" if i == imax_s and v else "url(#gh)"}" opacity="{1 if i == imax_s else .75}"/>'
+                 f'<text x="{x + larg * .32:.1f}" y="{base - hh - 7:.1f}" text-anchor="middle" class="s" font-size="10.5" fill="{TEXT2}">{v}</text>'
+                 f'<text x="{x + larg * .32:.1f}" y="{base + 17}" text-anchor="middle" class="s" font-size="10.5" fill="{TEXT3}">{nomes_s[i]}</text>')
+
+    # linguagens
+    lx = 20 + bw_ + 12
+    lw = W - 20 - lx
+    body += painel(lx, by, lw, bh, "Linguagens")
+    paleta = [PURPLE, BLUE, PINK, "#22c55e", "#f59e0b"]
+    for i, (nome, v) in enumerate(langs):
+        yy = by + 52 + i * 26
+        frac = v / soma_l
+        tw = lw - 32 - 150
+        body += (f'<text x="{lx + 16}" y="{yy + 4}" class="s" font-size="12" fill="{TEXT2}">{escape(nome)}</text>'
+                 f'<rect x="{lx + 110}" y="{yy - 5}" width="{tw:.1f}" height="10" rx="5" fill="{BG2}"/>'
+                 f'<rect class="hb" style="animation-delay:{300 + i * 120}ms" x="{lx + 110}" y="{yy - 5}" width="{max(4, tw * frac / (langs[0][1] / soma_l)):.1f}" height="10" rx="5" fill="{paleta[i]}"/>'
+                 f'<text x="{lx + lw - 16}" y="{yy + 4}" text-anchor="end" class="s" font-size="11.5" font-weight="600" fill="{TEXT}">{frac * 100:.0f}%</text>')
+    if not langs:
+        body += f'<text x="{lx + 16}" y="{by + 60}" class="s" font-size="12" fill="{TEXT3}">Sem dados de linguagens.</text>'
+
+    write("dashboard.svg", svg(W, h, body, css,
+                               f"Painel de atividade: {total} contribuições, {commits} commits, {repos} repositórios, {ativos} dias ativos"))
+
+
 def build_metrics():
     print("Atividade:")
     try:
@@ -699,6 +946,7 @@ def build_metrics():
     langs_svg(u)
     calendar_svg(u)
     calendar3d_svg(u)
+    dashboard_svg(u)
     contrib_json(u)
     versionar_readme()
 
@@ -711,7 +959,7 @@ def versionar_readme():
         return
     v = datetime.now().strftime("%Y%m%d%H%M")
     texto = readme.read_text(encoding="utf-8")
-    novo = re.sub(r'(profile/(?:stats|langs|calendar3d|calendar)\.svg)(\?v=\d+)?', rf'\1?v={v}', texto)
+    novo = re.sub(r'(profile/(?:stats|langs|calendar3d|calendar|dashboard)\.svg)(\?v=\d+)?', rf'\1?v={v}', texto)
     readme.write_text(novo, encoding="utf-8")
 
 

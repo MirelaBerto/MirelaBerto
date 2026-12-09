@@ -16,6 +16,8 @@
 
 <img src="profile/about.svg" width="100%" alt="Sobre mim"/>
 
+<img src="profile/terminal.svg" width="100%" alt="Terminal: consultas SQL sobre minhas habilidades e experiência"/>
+
 <br/>
 
 <img src="profile/title-experiencia.svg" width="100%" alt="02 Experiência"/>
@@ -51,14 +53,11 @@
 
 <img src="profile/title-atividade.svg" width="100%" alt="05 Atividade"/>
 
-<p align="center">
-  <img src="profile/stats.svg?v=202612091357" width="49%" alt="Números do GitHub"/>
-  <img src="profile/langs.svg?v=202612091357" width="49%" alt="Linguagens mais usadas"/>
-</p>
+<img src="profile/dashboard.svg" width="100%" alt="Painel de atividade no GitHub"/>
 
-<a href="https://mirelaberto.github.io/portfolio-mirela/atividade.html"><img src="profile/calendar3d.svg?v=202612091357" width="100%" alt="Calendário de contribuições em 3D — clique para explorar"/></a>
+<a href="https://mirelaberto.github.io/portfolio-mirela/atividade.html"><img src="profile/calendar3d.svg?v=202612091407" width="100%" alt="Calendário de contribuições em 3D — clique para explorar"/></a>
 
-<img src="profile/calendar.svg?v=202612091357" width="100%" alt="Calendário de contribuições"/>
+<img src="profile/calendar.svg?v=202612091407" width="100%" alt="Calendário de contribuições"/>
 
 <br/>
 
