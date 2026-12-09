@@ -563,6 +563,19 @@ def build_metrics():
     stats_svg(u)
     langs_svg(u)
     calendar_svg(u)
+    versionar_readme()
+
+
+def versionar_readme():
+    """Muda o ?v= das imagens de atividade no README para o GitHub não mostrar a versão em cache."""
+    import re
+    readme = ROOT / "README.md"
+    if not readme.exists():
+        return
+    v = datetime.now().strftime("%Y%m%d%H%M")
+    texto = readme.read_text(encoding="utf-8")
+    novo = re.sub(r'(profile/(?:stats|langs|calendar)\.svg)(\?v=\d+)?', rf'\1?v={v}', texto)
+    readme.write_text(novo, encoding="utf-8")
 
 
 if __name__ == "__main__":
