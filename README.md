@@ -57,8 +57,6 @@
 
 <a href="https://mirelaberto.github.io/portfolio-mirela/atividade.html"><img src="profile/calendar3d.svg?v=202612091407" width="100%" alt="Calendário de contribuições em 3D — clique para explorar"/></a>
 
-<img src="profile/calendar.svg?v=202612091407" width="100%" alt="Calendário de contribuições"/>
-
 <br/>
 
 <img src="profile/title-contato.svg" width="100%" alt="06 Contato"/>

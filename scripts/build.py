@@ -944,7 +944,6 @@ def build_metrics():
         return
     stats_svg(u)
     langs_svg(u)
-    calendar_svg(u)
     calendar3d_svg(u)
     dashboard_svg(u)
     contrib_json(u)
