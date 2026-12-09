@@ -52,13 +52,13 @@
 <img src="profile/title-atividade.svg" width="100%" alt="05 Atividade"/>
 
 <p align="center">
-  <img src="profile/stats.svg?v=202612091354" width="49%" alt="Números do GitHub"/>
-  <img src="profile/langs.svg?v=202612091354" width="49%" alt="Linguagens mais usadas"/>
+  <img src="profile/stats.svg?v=202612091357" width="49%" alt="Números do GitHub"/>
+  <img src="profile/langs.svg?v=202612091357" width="49%" alt="Linguagens mais usadas"/>
 </p>
 
-<a href="https://mirelaberto.github.io/portfolio-mirela/atividade.html"><img src="profile/calendar3d.svg" width="100%" alt="Calendário de contribuições em 3D — clique para explorar"/></a>
+<a href="https://mirelaberto.github.io/portfolio-mirela/atividade.html"><img src="profile/calendar3d.svg?v=202612091357" width="100%" alt="Calendário de contribuições em 3D — clique para explorar"/></a>
 
-<img src="profile/calendar.svg?v=202612091354" width="100%" alt="Calendário de contribuições"/>
+<img src="profile/calendar.svg?v=202612091357" width="100%" alt="Calendário de contribuições"/>
 
 <br/>
 
