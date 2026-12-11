@@ -53,9 +53,9 @@
 
 <img src="profile/title-atividade.svg" width="100%" alt="05 Atividade"/>
 
-<img src="profile/dashboard.svg?v=202612102252" width="100%" alt="Painel de atividade no GitHub"/>
+<img src="profile/dashboard.svg?v=202612112336" width="100%" alt="Painel de atividade no GitHub"/>
 
-<a href="https://mirelaberto.github.io/portfolio-mirela/atividade.html"><img src="profile/calendar3d.svg?v=202612102252" width="100%" alt="Calendário de contribuições em 3D — clique para explorar"/></a>
+<a href="https://mirelaberto.github.io/portfolio-mirela/atividade.html"><img src="profile/calendar3d.svg?v=202612112336" width="100%" alt="Calendário de contribuições em 3D — clique para explorar"/></a>
 
 <br/>
 
